@@ -1,0 +1,46 @@
+cabal-version: 3.0
+name: aoc2026
+version: 0.1.0.0
+license: BSD-3-Clause
+license-file: LICENSE
+maintainer: ephemient@gmail.com
+author: Daniel Lin
+homepage: https://github.com/ephemient/aoc2026/tree/main/hs
+synopsis:
+  Please see the README on GitHub at <https://github.com/ephemient/aoc2026/blob/main/README.md>
+
+category: None
+
+source-repository head
+  type: git
+  location: https://github.com/ephemient/aoc2026.git
+  subdir: hs
+
+library
+  exposed-modules:
+    Day1
+
+  hs-source-dirs: src
+  default-language: GHC2024
+  ghc-options: -Wall
+  build-depends:
+    base ^>=4.22.0.0,
+    containers ^>=0.8.1,
+    text ^>=2.1.5,
+
+executable aoc2026
+  main-is: Main.hs
+  c-sources: app/cbits/main.c
+  hs-source-dirs: app
+  default-language: GHC2024
+  ghc-options:
+    -Wall
+    -no-hs-main
+    -threaded
+
+  build-depends:
+    aoc2026,
+    base ^>=4.22.0.0,
+    containers ^>=0.8.1,
+    filepath ^>=1.5.5.0,
+    text ^>=2.1.5,

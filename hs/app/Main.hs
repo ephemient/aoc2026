@@ -1,0 +1,32 @@
+module Main (main) where
+
+import Control.Monad (forM_)
+import Data.List (find)
+import Data.Maybe (fromMaybe)
+import Data.Ord (Down(Down))
+import Data.Set qualified as Set (fromList, member)
+import Data.Text (Text)
+import Data.Text.IO qualified as TIO (readFile)
+import Day1 (day1)
+import System.Environment (getArgs, lookupEnv)
+import System.FilePath (combine)
+
+getDayInput :: Int -> IO Text
+getDayInput day = do
+  dataDir <- fromMaybe "." . find (not . null) <$> lookupEnv "AOC2026_DATADIR"
+  TIO.readFile . combine dataDir $ "day" <> show day <> ".txt"
+
+days :: [(Int, String, Text -> IO ())]
+days = [run 1 (either putStrLn print) [day1 Down, day1 id]]
+  where
+    run day showIO funcs = (day, show day, run' showIO funcs)
+    run' showIO funcs input = mapM_ (showIO . ($ input)) funcs
+
+main :: IO ()
+main = do
+  args <- Set.fromList <$> getArgs
+  let days' = [spec | spec@(_, name, _) <- days, name `Set.member` args]
+  forM_ (if null days' then days else days') $ \(day, name, run) -> do
+    putStrLn $ "Day " <> name
+    run =<< getDayInput day
+    putStrLn ""
