@@ -19,6 +19,7 @@ source-repository head
 library
   exposed-modules:
     Day1
+    Day2
 
   hs-source-dirs: src
   default-language: GHC2024

@@ -8,6 +8,7 @@ import Data.Set qualified as Set (fromList, member)
 import Data.Text (Text)
 import Data.Text.IO qualified as TIO (readFile)
 import Day1 (day1)
+import Day2 qualified (part1, part2)
 import System.Environment (getArgs, lookupEnv)
 import System.FilePath (combine)
 
@@ -17,7 +18,10 @@ getDayInput day = do
   TIO.readFile . combine dataDir $ "day" <> show day <> ".txt"
 
 days :: [(Int, String, Text -> IO ())]
-days = [run 1 (either putStrLn print) [day1 Down, day1 id]]
+days =
+  [ run 1 (either putStrLn print) [day1 Down, day1 id],
+    run 2 print [Day2.part1, Day2.part2]
+  ]
   where
     run day showIO funcs = (day, show day, run' showIO funcs)
     run' showIO funcs input = mapM_ (showIO . ($ input)) funcs
