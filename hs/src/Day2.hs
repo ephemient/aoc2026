@@ -1,19 +1,22 @@
 module Day2 (part1, part2) where
 
-import Data.List (sortOn)
 import Data.Text (Text)
-import Data.Text qualified as T (foldl, pack, unpack)
+import Data.Text qualified as T (foldl')
 
 part1, part2 :: Text -> Int
-part1 = T.foldl go 0
+part1 = T.foldl' go 0
   where
     go pos ch
       | Just r <- colorIndex ch =
           (pos + 6 - r) `div` 6 * 6 + r
       | otherwise = pos
-part2 = part1 . T.pack . sortOn k . T.unpack
+part2 = proj . T.foldl' go (0, 0)
   where
-    k = fmap ((`mod` 6) . (6 -)) . colorIndex
+    proj (n, r) = 6 * n - r
+    go k@(!n, !r) ch
+      | Just r' <- colorIndex ch =
+          (n + 1, max r r')
+      | otherwise = k
 
 colorIndex :: Char -> Maybe Int
 colorIndex 'r' = Just 0
