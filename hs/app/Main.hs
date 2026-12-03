@@ -3,11 +3,10 @@ module Main (main) where
 import Control.Monad (forM_)
 import Data.List (find)
 import Data.Maybe (fromMaybe)
-import Data.Ord (Down(Down))
 import Data.Set qualified as Set (fromList, member)
 import Data.Text (Text)
 import Data.Text.IO qualified as TIO (readFile)
-import Day1 (day1)
+import Day1 qualified (part1, part2)
 import Day2 qualified (part1, part2)
 import System.Environment (getArgs, lookupEnv)
 import System.FilePath (combine)
@@ -19,7 +18,7 @@ getDayInput day = do
 
 days :: [(Int, String, Text -> IO ())]
 days =
-  [ run 1 (either putStrLn print) [day1 Down, day1 id],
+  [ run 1 (either putStrLn print) [Day1.part1, Day1.part2],
     run 2 print [Day2.part1, Day2.part2]
   ]
   where
