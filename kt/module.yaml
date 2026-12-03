@@ -1,0 +1,7 @@
+product: jvm/app
+
+settings:
+  jvm:
+    mainClass: com.github.ephemient.aoc2026.MainKt
+  kotlin:
+    version: 2.5.0

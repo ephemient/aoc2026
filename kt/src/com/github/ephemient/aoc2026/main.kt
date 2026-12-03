@@ -1,0 +1,30 @@
+package com.github.ephemient.aoc2026
+
+import java.io.File
+
+private val days: Map<String, List<(String) -> Any?>> = mapOf(
+    "1" to listOf(Day1::solve),
+    "2" to listOf(Day2::part1, Day2::part2),
+    "3" to listOf(Day3::part1, Day3::part2),
+)
+
+internal fun getDayInput(day: Int): String =
+    File(File(System.getenv("AOC2026_DATADIR")?.ifEmpty { null } ?: "."), "day$day.txt").readText()
+
+fun main(vararg args: String) {
+    for ([day, parts] in days.filterKeys(args.toSet()::contains).ifEmpty { days }) {
+        println("Day $day")
+        val input = getDayInput(day.takeWhile(Char::isDigit).toInt())
+        for (part in parts) {
+            when (val output = part(input)) {
+                is Pair<*, *> -> {
+                    println(output.first)
+                    println(output.second)
+                }
+
+                else -> println(output)
+            }
+        }
+        println()
+    }
+}
