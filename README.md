@@ -3,8 +3,8 @@
 
 Development occurs in language-specific directories:
 
-|[Haskell](hs)|[Kotlin](kt)|
-|--:|--:|
-|[Day1.hs](hs/src/Day1.hs)|[Day1.kt](kt/src/com/github/ephemient/aoc2026/Day1.kt)|
-|[Day2.hs](hs/src/Day2.hs)|[Day2.kt](kt/src/com/github/ephemient/aoc2026/Day2.kt)|
-|[Day3.hs](hs/src/Day3.hs)|[Day3.kt](kt/src/com/github/ephemient/aoc2026/Day3.kt)|
+|[Haskell](hs)|[Kotlin](kt)|[Python](py)|
+|--:|--:|--:|
+|[Day1.hs](hs/src/Day1.hs)|[Day1.kt](kt/src/com/github/ephemient/aoc2026/Day1.kt)|[day1.py](py/src/aoc2026/day1.py)|
+|[Day2.hs](hs/src/Day2.hs)|[Day2.kt](kt/src/com/github/ephemient/aoc2026/Day2.kt)|[day2.py](py/src/aoc2026/day2.py)|
+|[Day3.hs](hs/src/Day3.hs)|[Day3.kt](kt/src/com/github/ephemient/aoc2026/Day3.kt)|[day3.py](py/src/aoc2026/day3.py)|

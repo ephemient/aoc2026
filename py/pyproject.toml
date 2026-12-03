@@ -1,0 +1,28 @@
+[project]
+name = "aoc2026"
+version = "0.1.0"
+description = ""
+license = "BSD-3-Clause"
+requires-python = ">=3.15"
+dependencies = [
+    "natsort>=8.4.0",
+]
+
+[[project.authors]]
+name = "Daniel Lin"
+email = "ephemient@gmail.com"
+
+[project.urls]
+Repository = "https://github.com/ephemient/aoc2026.git"
+
+[build-system]
+requires = ["uv_build>=0.7.19,<0.8.0"]
+build-backend = "uv_build"
+
+[project.entry-points.'aoc2026.days']
+1 = "aoc2026.day1:parts"
+2 = "aoc2026.day2:parts"
+3 = "aoc2026.day3:parts"
+
+[project.scripts]
+aoc2026 = "aoc2026.cli:main"
