@@ -1,6 +1,5 @@
 module Day3 (part1, part2) where
 
-import Data.Functor ((<&>))
 import Data.List (tails, (!?))
 import Data.Maybe (maybeToList)
 import Data.Text (Text)
@@ -25,6 +24,6 @@ part2 input =
       (dy, rows'@(row' : _)) <- zip [0 .. x0] $ tails rows,
       (x1, '#') <- zip [x0 + 1 ..] $ T.unpack $ T.drop (x0 + 1) row',
       let dx = x1 - x0,
-      '#' <- maybeToList $ rows !? dx <&> flip T.index (x0 - dy),
-      '#' <- maybeToList $ rows' !? dx <&> flip T.index (x1 - dy)
+      '#' <- maybeToList $ flip T.index (x0 - dy) <$> rows !? dx,
+      '#' <- maybeToList $ flip T.index (x1 - dy) <$> rows' !? dx
     ]
