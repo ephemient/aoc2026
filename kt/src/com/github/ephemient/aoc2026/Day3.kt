@@ -28,7 +28,7 @@ object Day3 {
                 for (dy in 0..minOf(x, lines.lastIndex - y)) {
                     val line1 = lines[y + dy]
                     for (dx in 1..<minOf(line1.length - x, lines.size - y - dy)) {
-                        if (line1.getOrNull(x + dx) == '#' &&
+                        if (line1[x + dx] == '#' &&
                             lines[y + dx].getOrNull(x - dy) == '#' &&
                             lines[y + dy + dx].getOrNull(x + dx - dy) == '#'
                         ) count++
