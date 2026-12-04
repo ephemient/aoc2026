@@ -15,3 +15,7 @@ name = "aoc2026"
 path = "src/main.rs"
 
 [dependencies]
+
+[dev-dependencies]
+indoc = "2"
+pretty_assertions = "1.4.1"

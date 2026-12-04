@@ -20,3 +20,45 @@ pub fn part1(input: &str) -> usize {
 pub fn part2(input: &str) -> usize {
     solve1(&input.replace("\n", ""))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use indoc::indoc;
+    use pretty_assertions::assert_eq;
+
+    static EXAMPLE_1: &str = indoc! {"
+        rgbrgbrgbr
+        ?rv
+        o??v???y
+        ??bg?v??
+        ??b?????
+        ???
+    "};
+    static EXAMPLE_2: &str = indoc! {"
+        rro??
+        ?g
+        ?g???
+        ??r?????
+        ??g?
+        ??
+        yy?v?o
+        ???v
+        b?g??
+        ?y??v?or
+        ????r?o
+        ??
+        ?????
+        ?r??v?r
+    "};
+
+    #[test]
+    fn part1_examples() {
+        assert_eq!(16, part1(EXAMPLE_1));
+    }
+
+    #[test]
+    fn part2_examples() {
+        assert_eq!(16, part2(EXAMPLE_2));
+    }
+}

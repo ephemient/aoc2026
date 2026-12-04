@@ -21,3 +21,39 @@ pub fn solve(input: &str) -> (usize, usize) {
         (part1, part2)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use indoc::indoc;
+    use pretty_assertions::assert_eq;
+
+    static EXAMPLE: &str = indoc! {"
+        57
+        57
+        55
+        57
+        76
+        78
+        57
+        45
+        43
+        78
+        43
+        76
+        43
+        78
+        57
+        45
+        57
+        76
+        43
+        43
+        76
+    "};
+
+    #[test]
+    fn examples() {
+        assert_eq!((186276, 193050), solve(EXAMPLE));
+    }
+}
