@@ -10,8 +10,8 @@ part2 input =
   fromMaybe 0 $
     listToMaybe
       [ x
-      | let input' = T.filter (/= '\n') input,
+      | let input' = T.filter (/= '\n') input
+            ok t = T.null t || T.all (== T.head t) t,
         x <- [1 .. T.length input'],
-        let ok t = T.null t || T.all (== T.head t) t,
         all (ok . T.filter (/= '?')) . T.transpose $ T.chunksOf x input'
       ]
