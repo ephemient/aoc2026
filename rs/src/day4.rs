@@ -3,10 +3,10 @@ fn solve1(input: &str) -> usize {
     (1..=input.len())
         .find(|x| {
             (0..*x).all(|i| {
-                let mut iter = input
-                    .chunks(*x)
-                    .filter_map(|chunk| chunk.get(i))
-                    .filter(|b| b != &&b'?');
+                let mut iter = (i..input.len())
+                    .step_by(*x)
+                    .map(|i| input[i])
+                    .filter(|b| b != &b'?');
                 iter.next().is_none_or(|b| iter.all(|c| b == c))
             })
         })
