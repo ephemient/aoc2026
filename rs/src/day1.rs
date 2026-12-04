@@ -10,7 +10,7 @@ pub fn solve(input: &str) -> (usize, usize) {
         counts.entry(x).and_modify(|n| *n += 1).or_insert(1);
     }
     if counts.len() < 3 {
-        let product = counts.iter().map(|(x, _)| *x as usize).product();
+        let product = counts.keys().map(|x| *x as usize).product();
         (product, product)
     } else {
         let mut counts = counts.into_iter().collect::<Vec<_>>();
