@@ -9,7 +9,7 @@ object Day4 {
     private fun solve1(input: String): Int =
         (1..input.length).firstOrNull { x ->
             (0..<x).all { i ->
-                (i..<input.lastIndex step x)
+                (i..input.lastIndex step x)
                     .mapNotNull { input[it].takeUnless('?'::equals) }
                     .allEqual()
             }
