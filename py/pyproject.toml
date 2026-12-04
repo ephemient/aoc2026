@@ -23,6 +23,7 @@ build-backend = "uv_build"
 1 = "aoc2026.day1:parts"
 2 = "aoc2026.day2:parts"
 3 = "aoc2026.day3:parts"
+4 = "aoc2026.day4:parts"
 
 [project.scripts]
 aoc2026 = "aoc2026.cli:main"
