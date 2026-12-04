@@ -5,15 +5,13 @@ object Day4 {
 
     fun part2(input: String): Int = solve1(input.filter { it != '\n' })
 
+    @OptIn(ExperimentalStdlibApi::class)
     private fun solve1(input: String): Int =
         (1..input.length).firstOrNull { x ->
-            val chunks = input.chunked(x)
-            (0..<x).all { x ->
-                buildSet {
-                    chunks.mapNotNullTo(this) {
-                        it.getOrNull(x)?.takeUnless('?'::equals)
-                    }
-                }.size <= 1
+            (0..<x).all { i ->
+                (i..<input.lastIndex step x)
+                    .mapNotNull { input[it].takeUnless('?'::equals) }
+                    .allEqual()
             }
         } ?: 0
 }
