@@ -1,5 +1,6 @@
 module Day4 (part1, part2) where
 
+import Control.Arrow (first)
 import Data.Maybe (fromMaybe, listToMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T (all, chunksOf, filter, length, lines, transpose, uncons)
@@ -13,6 +14,4 @@ solve1 input =
   fromMaybe 0 . listToMaybe $
     filter (all ok . T.transpose . flip T.chunksOf input) [1 .. T.length input]
   where
-    ok t
-      | Just (c, t') <- T.uncons $ T.filter (/= '?') t = T.all (== c) t'
-      | otherwise = True
+    ok = maybe True (uncurry T.all . first (==)) . T.uncons . T.filter (/= '?')
