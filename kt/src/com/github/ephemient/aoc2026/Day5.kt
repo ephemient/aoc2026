@@ -3,33 +3,25 @@ package com.github.ephemient.aoc2026
 class Day5(input: String) {
     private val operations = parse(input)
 
-    fun part1(): Int {
-        val allValues = mutableSetOf(0)
-        var lastValues = setOf(0)
-        repeat(3) {
-            lastValues = buildSet {
-                for (operation in operations) for (value in lastValues) add(operation(value))
-            }
-            allValues += lastValues
-        }
-        return allValues.sum()
-    }
-
-    fun part2(): Int {
-        val allValues = mutableSetOf(0)
-        var lastValues = setOf(0)
-        do {
-            lastValues = buildSet {
-                for (operation in operations) {
-                    for (value in lastValues) {
-                        val newValue = operation(value)
-                        if (newValue < 10000) add(newValue)
-                    }
+    private fun solve(maxDepth: Int?, maxValue: Int?): Int {
+        val values = mutableSetOf<Int>()
+        val queue = ArrayDeque(listOf(0 to 0))
+        while (true) {
+            val [value, depth] = queue.removeFirstOrNull() ?: break
+            if (!values.add(value) || maxDepth != null && depth >= maxDepth) continue
+            for (operation in operations) {
+                val newValue = operation(value)
+                if (maxValue == null || newValue <= maxValue) {
+                    queue.addLast(newValue to depth + 1)
                 }
             }
-        } while (allValues.addAll(lastValues))
-        return allValues.sum()
+        }
+        return values.sum()
     }
+
+    fun part1(): Int = solve(maxDepth = 3, maxValue = null)
+
+    fun part2(): Int = solve(maxDepth = null, maxValue = 9999)
 
     private sealed interface Operation : (Int) -> Int
 

@@ -5,9 +5,8 @@
 module Day5 (Parsed, parse, part1, part2) where
 
 import Data.Char (digitToInt, isDigit)
-import Data.IntSet qualified as IS (elems, empty, foldl', fromList, isSubsetOf, singleton, union, unions)
-import Data.List (find)
-import Data.Maybe (catMaybes, fromJust)
+import Data.IntSet qualified as IS (empty, foldl', insert, member)
+import Data.Maybe (catMaybes)
 import Data.Text (Text)
 import Data.Text qualified as T (words, pattern Empty, pattern (:<), pattern (:>))
 import Numeric (showOct)
@@ -29,15 +28,20 @@ parse input =
       | '[' T.:< (word T.:> ']') <- T.words input
       ]
 
+solve :: (Int -> Bool) -> (Int -> Bool) -> Parsed -> Int
+solve ckdepth ckvalue (Operations operations) = go IS.empty [(0, 0)] []
+  where
+    go values ((value, depth) : h) t
+      | value `IS.member` values = go values h t
+      | ckdepth depth' =
+          go (IS.insert value values) h $
+            [(value', depth') | operation <- operations, let value' = operation value, ckvalue value'] ++ t
+      | otherwise = go (IS.insert value values) h t
+      where
+        depth' = depth + 1
+    go values _ t@(_ : _) = go values (reverse t) []
+    go values _ _ = IS.foldl' (+) 0 values
+
 part1, part2 :: Parsed -> Int
-part1 (Operations operations) = IS.foldl' (+) 0 . IS.unions . take 4 . iterate apply $ IS.singleton 0
-  where
-    apply values = IS.fromList [operation value | operation <- operations, value <- IS.elems values]
-part2 (Operations operations) =
-  IS.foldl' (+) 0 . snd . fromJust . find (uncurry IS.isSubsetOf) . zip valuesList $
-    scanl IS.union IS.empty valuesList
-  where
-    valuesList = iterate apply $ IS.singleton 0
-    apply values =
-      IS.fromList $
-        filter (< 10000) [operation value | operation <- operations, value <- IS.elems values]
+part1 = solve (<= 3) (const True)
+part2 = solve (const True) (<= 9999)

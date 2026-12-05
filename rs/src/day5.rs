@@ -1,5 +1,4 @@
-use std::collections::hash_set::HashSet;
-use std::iter::successors;
+use std::collections::{VecDeque, hash_set::HashSet};
 
 enum Operation<'a> {
     Append(usize),
@@ -56,39 +55,32 @@ impl<'a> Day5<'a> {
         Self { operations }
     }
 
-    pub fn part1(&self) -> usize {
-        let mut all_values = HashSet::new();
-        successors(Some([0].into()), |values: &HashSet<_>| {
-            Some(
-                self.operations
-                    .iter()
-                    .flat_map(|operation| values.iter().map(|value| operation.call(*value)))
-                    .collect(),
-            )
-        })
-        .take(4)
-        .for_each(|values| all_values.extend(values));
-        all_values.iter().sum()
+    fn solve(
+        &self,
+        mut ckdepth: impl FnMut(usize) -> bool,
+        mut ckvalue: impl FnMut(usize) -> bool,
+    ) -> usize {
+        let mut values = HashSet::new();
+        let mut queue = VecDeque::from([(0, 0)]);
+        while let Some((value, depth)) = queue.pop_front() {
+            if values.insert(value) && ckdepth(depth + 1) {
+                queue.extend(
+                    self.operations
+                        .iter()
+                        .map(|operation| (operation.call(value), depth + 1))
+                        .filter(|(value, _)| ckvalue(*value)),
+                );
+            }
+        }
+        values.iter().sum()
     }
 
-    #[expect(clippy::unnecessary_fold)]
+    pub fn part1(&self) -> usize {
+        self.solve(|depth| depth <= 3, |_| true)
+    }
+
     pub fn part2(&self) -> usize {
-        let mut all_values = HashSet::new();
-        successors(Some([0].into()), |values: &HashSet<_>| {
-            Some(
-                self.operations
-                    .iter()
-                    .flat_map(|operation| values.iter().map(|value| operation.call(*value)))
-                    .filter(|value| value < &10000)
-                    .collect(),
-            )
-        })
-        .find(|values| {
-            !values
-                .iter()
-                .fold(false, |b, value| all_values.insert(*value) || b)
-        });
-        all_values.iter().sum()
+        self.solve(|_| true, |value| value <= 9999)
     }
 }
 

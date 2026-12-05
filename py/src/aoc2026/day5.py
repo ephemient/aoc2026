@@ -1,5 +1,8 @@
-from collections.abc import Callable, Generator
+from collections import deque
+from collections.abc import Callable, Generator, Iterable
 from dataclasses import dataclass
+from math import inf
+from numbers import Number
 
 
 @dataclass
@@ -60,20 +63,33 @@ def _parse(input: str) -> Generator[Callable[[int], int]]:
             yield _Divide(10)
 
 
+def _solve(
+    operations: Iterable[Callable[[int], int]],
+    maxdepth: Number,
+    maxvalue: Number,
+) -> int:
+    values = set()
+    queue = deque(((0, 0),))
+    while queue:
+        value, depth = queue.popleft()
+        if value in values:
+            continue
+        values.add(value)
+        if depth < maxdepth:
+            queue.extend(
+                (newvalue, depth + 1)
+                for operation in operations
+                if (newvalue := operation(value)) <= maxvalue
+            )
+    return sum(values)
+
+
 def _part1(input: str) -> int:
     """
     >>> _part1(_SAMPLE_INPUT)
     4268
     """
-    operations = list(_parse(input))
-    all_values = {0}
-    last_values = frozenset(all_values)
-    for _ in range(3):
-        last_values = frozenset(
-            operation(value) for operation in operations for value in last_values
-        )
-        all_values |= last_values
-    return sum(all_values)
+    return _solve(list(_parse(input)), maxdepth=3, maxvalue=inf)
 
 
 def _part2(input: str) -> int:
@@ -81,20 +97,7 @@ def _part2(input: str) -> int:
     >>> _part2(_SAMPLE_INPUT)
     35332647
     """
-    operations = list(_parse(input))
-    all_values = {0}
-    last_values = frozenset(all_values)
-    while True:
-        last_values = frozenset(
-            new_value
-            for operation in operations
-            for value in last_values
-            if (new_value := operation(value)) < 10000
-        )
-        if all_values.issuperset(last_values):
-            break
-        all_values.update(last_values)
-    return sum(all_values)
+    return _solve(list(_parse(input)), maxdepth=inf, maxvalue=9999)
 
 
 _SAMPLE_INPUT = "[9] [*9] [/2] [1->9] [oct] [bksp]\n"
