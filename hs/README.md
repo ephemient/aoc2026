@@ -28,7 +28,7 @@ Run [hlint](https://github.com/ndmitchell/hlint) source code suggestions:
 
 ```sh
 cabal install hlint
-hlint src test
+hlint app src test
 ```
 
 Run [ormolu](https://github.com/tweag/ormolu) formatting:
