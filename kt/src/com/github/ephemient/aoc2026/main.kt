@@ -7,6 +7,7 @@ private val days: Map<String, List<(String) -> Any?>> = mapOf(
     "2" to listOf(Day2::part1, Day2::part2),
     "3" to listOf(Day3::part1, Day3::part2),
     "4" to listOf(Day4::part1, Day4::part2),
+    "5" to listOf({ with(Day5(it)) { ::part1 to ::part2 } }),
 )
 
 internal fun getDayInput(day: Int): String =
@@ -19,11 +20,11 @@ fun main(vararg args: String) {
         for (part in parts) {
             when (val output = part(input)) {
                 is Pair<*, *> -> {
-                    println(output.first)
-                    println(output.second)
+                    val [first, second] = output
+                    println(if (first is () -> Any?) first() else first)
+                    println(if (second is () -> Any?) second() else second)
                 }
-
-                else -> println(output)
+                else -> println(if (output is () -> Any?) output() else output)
             }
         }
         println()
