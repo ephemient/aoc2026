@@ -3,15 +3,15 @@ package com.github.ephemient.aoc2026
 class Day5(input: String) {
     private val operations = parse(input)
 
-    private fun solve(maxDepth: Int?, maxValue: Int?): Int {
+    private fun solve(maxDepth: Comparable<Int>, maxValue: Comparable<Int>): Int {
         val values = mutableSetOf<Int>()
         val queue = ArrayDeque(listOf(0 to 0))
         while (true) {
             val [value, depth] = queue.removeFirstOrNull() ?: break
-            if (!values.add(value) || maxDepth != null && depth >= maxDepth) continue
+            if (!values.add(value) || maxDepth <= depth) continue
             for (operation in operations) {
                 val newValue = operation(value)
-                if (maxValue == null || newValue <= maxValue) {
+                if (maxValue >= newValue) {
                     queue.addLast(newValue to depth + 1)
                 }
             }
@@ -19,9 +19,9 @@ class Day5(input: String) {
         return values.sum()
     }
 
-    fun part1(): Int = solve(maxDepth = 3, maxValue = null)
+    fun part1(): Int = solve(maxDepth = 3, maxValue = Infinity)
 
-    fun part2(): Int = solve(maxDepth = null, maxValue = 9999)
+    fun part2(): Int = solve(maxDepth = Infinity, maxValue = 9999)
 
     private sealed interface Operation : (Int) -> Int
 
@@ -43,6 +43,10 @@ class Day5(input: String) {
 
     private data object Oct : Operation {
         override fun invoke(x: Int): Int = x.toString(8).toInt()
+    }
+
+    private object Infinity : Comparable<Int> {
+        override fun compareTo(other: Int): Int = 1
     }
 
     companion object {
