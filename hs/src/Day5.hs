@@ -1,32 +1,30 @@
-{-# LANGUAGE MultiWayIf #-}
+{-# LANGUAGE BlockArguments #-}
 {-# LANGUAGE OverloadedStrings #-}
-{-# LANGUAGE PatternSynonyms #-}
 
-module Day5 (Parsed, parse, part1, part2) where
+module Day5 (Parsed, parser, part1, part2) where
 
-import Data.Char (digitToInt, isDigit)
 import Data.IntSet qualified as IS (empty, foldl', insert, member)
-import Data.Maybe (catMaybes)
-import Data.Text (Text)
-import Data.Text qualified as T (words, pattern Empty, pattern (:<), pattern (:>))
+import Data.String (IsString)
 import Numeric (showOct)
+import Text.Megaparsec (MonadParsec, Token, Tokens, between, chunk, sepEndBy, single, try, (<|>))
+import Text.Megaparsec.Char (digitChar, space)
+import Text.Megaparsec.Char.Lexer (decimal)
 
 newtype Parsed = Operations [Int -> Int]
 
-parse :: Text -> Parsed
-parse input =
-  Operations $
-    catMaybes
-      [ if
-          | ch T.:< T.Empty <- word, isDigit ch -> Just $ (+ digitToInt ch) . (* 10)
-          | '*' T.:< ch T.:< T.Empty <- word, isDigit ch -> Just (* digitToInt ch)
-          | '/' T.:< ch T.:< T.Empty <- word, isDigit ch -> Just (`div` digitToInt ch)
-          | c T.:< ("->" T.:> d) <- word -> Just $ read . map (\e -> if c == e then d else e) . show
-          | "oct" <- word -> Just $ read . flip showOct ""
-          | "bksp" <- word -> Just (`div` 10)
-          | otherwise -> Nothing
-      | '[' T.:< (word T.:> ']') <- T.words input
-      ]
+parser :: (MonadParsec e s m, IsString (Tokens s), Token s ~ Char) => m Parsed
+parser =
+  Operations
+    <$> between (single '[') (single ']') do
+      try do
+        (old, new) <- (,) <$> digitChar <* chunk "->" <*> digitChar
+        pure $ read . map (\c -> if c == old then new else c) . show
+        <|> ((\d x -> 10 * x + d) <$> decimal)
+        <|> single '*' *> ((*) <$> decimal)
+        <|> single '/' *> (flip div <$> decimal)
+        <|> (read . flip showOct "" <$ chunk "oct")
+        <|> ((`div` 10) <$ chunk "bksp")
+      `sepEndBy` space
 
 solve :: (Int -> Bool) -> (Int -> Bool) -> Parsed -> Int
 solve ckdepth ckvalue (Operations operations) = go IS.empty [(0, 0)] []

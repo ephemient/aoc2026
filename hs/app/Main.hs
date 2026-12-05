@@ -1,18 +1,21 @@
 module Main (main) where
 
+import Control.Arrow ((&&&))
 import Control.Monad (forM_)
 import Data.List (find)
 import Data.Maybe (fromMaybe)
 import Data.Set qualified as Set (fromList, member)
 import Data.Text (Text)
 import Data.Text.IO qualified as TIO (readFile)
+import Data.Void (Void)
 import Day1 qualified (part1, part2)
 import Day2 qualified (part1, part2)
 import Day3 qualified (part1, part2)
 import Day4 qualified (part1, part2)
-import Day5 qualified (parse, part1, part2)
+import Day5 qualified (parser, part1, part2)
 import System.Environment (getArgs, lookupEnv)
 import System.FilePath (combine)
+import Text.Megaparsec (eof, errorBundlePretty, runParser)
 
 getDayInput :: Int -> IO Text
 getDayInput day = do
@@ -25,7 +28,8 @@ days =
     run 2 print [Day2.part1, Day2.part2],
     run 3 print [Day3.part1, Day3.part2],
     run 4 print [Day4.part1, Day4.part2],
-    run 5 print2 [\input -> let parsed = Day5.parse input in (Day5.part1 parsed, Day5.part2 parsed)]
+    run 5 (either (putStr . errorBundlePretty) print2) $
+      [runParser @Void ((Day5.part1 &&& Day5.part2) <$> Day5.parser <* eof) ""]
   ]
   where
     run day showIO funcs = (day, show day, run' showIO funcs)

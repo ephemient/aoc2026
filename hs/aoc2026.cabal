@@ -30,6 +30,7 @@ library
   build-depends:
     base ^>=4.22.0.0,
     containers ^>=0.8.1,
+    megaparsec ^>=9.8.3,
     text ^>=2.1.5,
 
 executable aoc2026
@@ -47,6 +48,7 @@ executable aoc2026
     base ^>=4.22.0.0,
     containers ^>=0.8.1,
     filepath ^>=1.5.5.0,
+    megaparsec ^>=9.8.3,
     text ^>=2.1.5,
 
 test-suite aoc2026-test
@@ -71,6 +73,8 @@ test-suite aoc2026-test
     aoc2026,
     base ^>=4.22.0.0,
     hspec ^>=2.11.18,
+    HUnit ^>=1.6.2.0,
+    megaparsec ^>=9.8.3,
     text ^>=2.1.5,
 
   build-tool-depends:
