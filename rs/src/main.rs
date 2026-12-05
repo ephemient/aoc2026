@@ -1,4 +1,4 @@
-use aoc2026::{day1, day2, day3, day4};
+use aoc2026::{day1, day2, day3, day4, day5};
 use std::collections::HashSet;
 use std::env;
 use std::fs;
@@ -46,6 +46,15 @@ fn main() -> io::Result<()> {
         let input = get_day_input(4)?;
         println!("{}", day4::part1(&input));
         println!("{}", day4::part2(&input));
+        println!();
+    }
+
+    if args.is_empty() || args.contains("5") {
+        println!("Day 5");
+        let input = get_day_input(5)?;
+        let day5 = day5::Day5::new(&input);
+        println!("{}", day5.part1());
+        println!("{}", day5.part2());
         println!();
     }
 
