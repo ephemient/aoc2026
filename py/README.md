@@ -20,3 +20,10 @@ Print solutions for the inputs provided in local data files:
 ```sh
 uv run aoc2026
 ```
+
+Lint and format code with [Ruff](https://docs.astral.sh/ruff/):
+
+```sh
+uv run ruff check --fix
+uv run ruff format
+```
