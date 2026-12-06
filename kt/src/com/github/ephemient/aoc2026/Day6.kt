@@ -31,18 +31,18 @@ class Day6(input: String) {
         this.sides = sides.toSet()
     }
 
-    fun part1(): Int {
-        val cornerDistances = corners.map { corner ->
-            val queue = ArrayDeque(listOf(corner to 0))
-            buildMap {
-                while (true) {
-                    val [n, d] = queue.removeFirstOrNull() ?: break
-                    if (n in this) continue
-                    this[n] = d
-                    edges[n]?.mapTo(queue) { it to d + 1 }
-                }
-            }
+    private fun distances(vararg start: Int): Map<Int, Int> = buildMap {
+        val queue = ArrayDeque(start.map { it to 0 })
+        while (true) {
+            val [n, d] = queue.removeFirstOrNull() ?: break
+            if (n in this) continue
+            this[n] = d
+            edges[n]?.mapTo(queue) { it to d + 1 }
         }
+    }
+
+    fun part1(): Int {
+        val cornerDistances = corners.map { distances(it) }
         return edges.keys.minBy { n -> cornerDistances.maxOf { it[n]!! } }
     }
 
@@ -56,24 +56,17 @@ class Day6(input: String) {
     ): String? {
         val corner = corners.iterator().apply { if (!hasNext()) return null }.next()
         val axes = edges[corner]!!.map { start ->
-            val queue = ArrayDeque(listOf(corner to 0, start to 0))
+            val edge = mutableListOf(corner, start)
             var last = corner
             var cur = start
             while (cur in sides) {
                 if (cur !in sides) break
                 val next = edges[cur]!!.single { it != last && (it in sides || it in corners) }
-                queue.add(next to 0)
+                edge += next
                 last = cur
                 cur = next
             }
-            buildMap {
-                while (true) {
-                    val [n, d] = queue.removeFirstOrNull() ?: break
-                    if (n in this) continue
-                    this[n] = d
-                    edges[n]?.mapTo(queue) { it to d + 1 }
-                }
-            }
+            distances(*edge.toIntArray())
         }
         if (!axes.all { 1 in it && 2 in it && 3 in it && target in it }) return null
         for ([x, y] in arrayOf(axes, axes.reversed())) {
