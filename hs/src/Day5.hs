@@ -19,11 +19,11 @@ parser =
       try do
         (old, new) <- (,) <$> digitChar <* chunk "->" <*> digitChar
         pure $ read . map (\c -> if c == old then new else c) . show
-        <|> ((\d x -> 10 * x + d) <$> decimal)
+        <|> (\d x -> 10 * x + d) <$> decimal
         <|> single '*' *> ((*) <$> decimal)
         <|> single '/' *> (flip div <$> decimal)
-        <|> (read . flip showOct "" <$ chunk "oct")
-        <|> ((`div` 10) <$ chunk "bksp")
+        <|> read . flip showOct "" <$ chunk "oct"
+        <|> (`div` 10) <$ chunk "bksp"
       `sepEndBy` space
 
 solve :: (Int -> Bool) -> (Int -> Bool) -> Parsed -> Int
