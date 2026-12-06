@@ -8,6 +8,7 @@ private val days: Map<String, List<(String) -> Any?>> = mapOf(
     "3" to listOf(Day3::part1, Day3::part2),
     "4" to listOf(Day4::part1, Day4::part2),
     "5" to listOf({ with(Day5(it)) { ::part1 to ::part2 } }),
+    "6" to listOf({ with(Day6(it)) { ::part1 to run<() -> Any?> { ::part2 } } }),
 )
 
 internal fun getDayInput(day: Int): String =
