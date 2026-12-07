@@ -1,4 +1,5 @@
-use aoc2026::{day1, day2, day3, day4, day5};
+use anyhow::anyhow;
+use aoc2026::{day1, day2, day3, day4, day5, day6};
 use std::collections::HashSet;
 use std::env;
 use std::fs;
@@ -13,7 +14,7 @@ fn get_day_input(day: u32) -> io::Result<String> {
     fs::read_to_string(Path::new(&datadir).join(format!("day{}.txt", day)))
 }
 
-fn main() -> io::Result<()> {
+fn main() -> anyhow::Result<()> {
     let args = env::args().skip(1).collect::<HashSet<_>>();
 
     if args.is_empty() || args.contains("1") {
@@ -55,6 +56,16 @@ fn main() -> io::Result<()> {
         let day5 = day5::Day5::new(&input);
         println!("{}", day5.part1());
         println!("{}", day5.part2());
+        println!();
+    }
+
+    if args.is_empty() || args.contains("6") {
+        println!("Day 6");
+        let input = get_day_input(6)?;
+        let day6 = day6::Day6::new(&input)?;
+        println!("{}", day6.part1().ok_or(anyhow!("None"))?);
+        let part2 = day6.part2().ok_or(anyhow!("None"))?;
+        println!("{},{}", part2.0, part2.1);
         println!();
     }
 
