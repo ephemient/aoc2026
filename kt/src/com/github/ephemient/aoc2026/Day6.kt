@@ -41,9 +41,9 @@ class Day6(input: String) {
         }
     }
 
-    fun part1(): Int {
-        val cornerDistances = corners.map { distances(it) }
-        return edges.keys.minBy { n -> cornerDistances.maxOf { it[n]!! } }
+    fun part1(): Int? {
+        val cornerDistances = distances(*corners.toIntArray())
+        return cornerDistances.entries.maxByOrNull { it.value }?.key
     }
 
     fun part2(): String? = part2(47 to 30, 29 to 59, 56 to 35, 2026)

@@ -5,7 +5,7 @@ import Data.IntMap (IntMap)
 import Data.IntMap qualified as IM (assocs, empty, findWithDefault, fromListWith, insert, keys, keysSet, member, null, unionsWith, (!), (!?))
 import Data.IntSet (IntSet)
 import Data.IntSet qualified as IS (elems, empty, fromDistinctAscList, fromList, isSubsetOf, member, singleton, size)
-import Data.List (minimumBy)
+import Data.List (maximumBy)
 import Data.Maybe (listToMaybe)
 import Data.Ord (comparing)
 import Data.String (IsString)
@@ -41,9 +41,7 @@ distances edges starts = go IM.empty [(start, 0) | start <- starts] []
 part1 :: Parsed -> Maybe Int
 part1 Parsed {edges, corners}
   | IM.null edges = Nothing
-  | otherwise = Just $ minimumBy (comparing (cornerDistances IM.!?)) $ IM.keys edges
-  where
-    cornerDistances = IM.unionsWith max [distances edges [corner] | corner <- IS.elems corners]
+  | otherwise = Just $ maximumBy (comparing (distances edges (IS.elems corners) IM.!?)) $ IM.keys edges
 
 data Part2 = Part2
   { point1 :: (Int, Int),
