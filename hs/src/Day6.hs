@@ -2,7 +2,7 @@ module Day6 (Parsed, Part2 (..), parser, part1, part2, part2') where
 
 import Control.Monad (when)
 import Data.IntMap (IntMap)
-import Data.IntMap qualified as IM (assocs, empty, findWithDefault, fromListWith, insert, keys, keysSet, member, null, unionsWith, (!), (!?))
+import Data.IntMap qualified as IM (assocs, empty, findWithDefault, fromListWith, insert, keys, keysSet, member, null, (!), (!?))
 import Data.IntSet (IntSet)
 import Data.IntSet qualified as IS (elems, empty, fromDistinctAscList, fromList, isSubsetOf, member, singleton, size)
 import Data.List (maximumBy)
