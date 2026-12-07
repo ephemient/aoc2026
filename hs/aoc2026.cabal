@@ -24,6 +24,7 @@ library
     Day4
     Day5
     Day6
+    Day7
 
   hs-source-dirs: src
   default-language: GHC2024
@@ -64,6 +65,7 @@ test-suite aoc2026-test
     Day4Spec
     Day5Spec
     Day6Spec
+    Day7Spec
 
   ghc-options:
     -threaded
