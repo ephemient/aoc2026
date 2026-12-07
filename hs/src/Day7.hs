@@ -1,81 +1,107 @@
 {-# LANGUAGE OverloadedStrings #-}
-{-# LANGUAGE PatternSynonyms #-}
-{-# LANGUAGE ViewPatterns #-}
 
-module Day7 (part1, part2) where
+module Day7 (Row, parser, part1, part2) where
 
-import Control.Monad (forM_, join)
-import Control.Monad.Trans.Accum (add, evalAccumT, looks)
-import Control.Monad.Trans.Class (lift)
-import Data.Functor (($>))
+import Control.Applicative ((<|>))
+import Control.Monad (join)
+import Data.Char (isAlphaNum)
+import Data.Either (partitionEithers)
+import Data.Functor ((<&>))
 import Data.Map (Map)
-import Data.Map qualified as M (assocs, empty, foldlWithKey', fromList, lookup, singleton, (!), (!?))
-import Data.Maybe (catMaybes)
+import Data.Map qualified as M (assocs, delete, filter, findWithDefault, fromList, fromListWith, keys, keysSet, lookupMin, mapEitherWithKey, singleton, unionWith, (!?))
 import Data.Ratio (Ratio, denominator, numerator, (%))
+import Data.Set qualified as S (elems, empty, insert, member)
+import Data.String (IsString)
 import Data.Text (Text)
-import Data.Text qualified as T (lines, unpack, words, pattern Empty, pattern (:<))
-import Data.Text.Read qualified as T (decimal, signed)
-import Z3.Monad (assert, evalReal, evalZ3, mkAdd, mkEq, mkFreshRealVar, mkMul, mkReal, withModel)
+import Text.Megaparsec (MonadParsec (takeWhile1P), Stream (Token, Tokens), choice, chunk, sepEndBy, single)
+import Text.Megaparsec.Char (newline)
+import Text.Megaparsec.Char.Lexer (decimal, signed)
 
-data Location key value = Location
-  { locationX :: value,
-    locationY :: value,
-    locationRefs :: Map key value
-  }
+data Pair a = Pair !a !a deriving (Eq, Functor)
 
-parse :: (Integral value, Num value) => Text -> [(Text, Location Text (Ratio value))]
-parse input =
-  catMaybes
-    [ case T.words line of
-        [name, "is", "at", T.signed T.decimal -> Right (x, ',' T.:< (T.signed T.decimal -> Right (y, T.Empty)))] ->
-          Just (name, Location (x % 1) (y % 1) M.empty)
-        [name, "is", T.signed T.decimal -> Right (dx, ',' T.:< (T.signed T.decimal -> Right (dy, T.Empty))), "from", relativeTo] ->
-          Just (name, Location (dx % 1) (dy % 1) $ M.singleton relativeTo 1)
-        [name, "is", "between", name1, "and", name2] ->
-          Just (name, Location 0 0 $ M.fromList [(name1, 1 % 2), (name2, 1 % 2)])
-        _ -> Nothing
-    | line <- T.lines input
-    ]
+data Row f key value = Row (f value) (Map key value) deriving (Functor)
 
-part1 :: Text -> Maybe (Int, Int)
-part1 input
-  | Just (shovelX, shovelY) <- evaluated M.!? "SHOVEL",
-    1 <- denominator shovelX,
-    1 <- denominator shovelY =
-      Just (numerator shovelX, numerator shovelY)
+instance (Num a) => Num (Pair a) where
+  Pair a b + Pair c d = Pair (a + c) (b + d)
+  Pair a b * Pair c d = Pair (a * c) (b * d)
+  abs (Pair a b) = Pair (abs a) (abs b)
+  signum (Pair a b) = Pair (signum a) (signum b)
+  fromInteger a = join Pair $ fromInteger a
+  negate (Pair a b) = Pair (-a) (-b)
+
+instance (Show a) => Show (Pair a) where
+  showsPrec _ (Pair a b) = shows a . (',' :) . shows b
+
+parser :: (MonadParsec e s m, IsString (Tokens s), Token s ~ Char, Integral a, Num a) => m [Row Pair (Tokens s) a]
+parser = line `sepEndBy` newline
+  where
+    word = takeWhile1P (Just "name") isAlphaNum
+    number = signed (pure ()) decimal
+    pair = Pair <$> number <* single ',' <*> number
+    line = do
+      name <- word
+      choice
+        [ chunk " is at " *> pair <&> flip Row (M.singleton name 1),
+          do
+            name1 <- chunk " is between " *> word
+            name2 <- chunk " and " *> word
+            pure . Row 0 $ M.fromList [(name, 2), (name1, -1), (name2, -1)],
+          do
+            c <- chunk " is " *> pair
+            name' <- chunk " from " *> word
+            pure . Row c $ M.fromList [(name, 1), (name', -1)]
+        ]
+
+solve :: (Functor f, Ord key, Num value, Integral value, Num (f (Ratio value))) => key -> [Row f key value] -> Maybe (f (Ratio value))
+solve root rows = solve' root rows'
+  where
+    related = M.fromListWith (<>) $ do
+      Row _ vec <- rows
+      let keys = M.keysSet vec
+      (,keys) <$> S.elems keys
+    allRelated seen key
+      | key `S.member` seen = seen
+      | otherwise = foldl' allRelated (S.insert key seen) $ M.findWithDefault S.empty key related
+    relevantKeys = allRelated S.empty root
+    rows' = [(% 1) <$> row | row@(Row _ vec) <- rows, any (`S.member` relevantKeys) $ M.keys vec]
+
+solve' :: (Functor f, Ord key, Eq value, Fractional value, Num (f value)) => key -> [Row f key value] -> Maybe (f value)
+solve' root rows =
+  solved' M.!? root
+    <|> if not $ null solved
+      then solve' root unsolved'
+      else do
+        Row c0 vec0 : rows' <- pure rows
+        (key0, scale0) <- M.lookupMin $ M.delete root vec0
+        solve'
+          root
+          [ Row (c + fmap (m *) c0) . M.filter (/= 0) . M.unionWith (+) vec $ (m *) <$> vec0
+          | Row c vec <- rows',
+            let m = M.findWithDefault 0 key0 vec / negate scale0
+          ]
+  where
+    (solved, unsolved) =
+      partitionEithers
+        [ case M.assocs vec of
+            [(key, scale)] -> Left (key, fmap (/ scale) c)
+            _ -> Right row
+        | row@(Row c vec) <- rows
+        ]
+    solved' = M.fromList solved
+    unsolved' =
+      [ Row (c - sum c') vec'
+      | Row c vec <- unsolved,
+        let f key scale
+              | Just value <- solved' M.!? key = Left $ (scale *) <$> value
+              | otherwise = Right scale
+            (c', vec') = M.mapEitherWithKey f vec
+      ]
+
+checkIntegralPair :: (Eq a, Num a) => Pair (Ratio a) -> Maybe (a, a)
+checkIntegralPair (Pair a b)
+  | 1 <- denominator a, 1 <- denominator b = Just (numerator a, numerator b)
   | otherwise = Nothing
-  where
-    directives = M.fromList $ parse input
-    evaluated = fmap evaluate directives
-    evaluate (Location x y refs) = M.foldlWithKey' evaluate' (x, y) refs
-    evaluate' (x, y) key scale = let (x', y') = evaluated M.! key in (x + x' * scale, y + y' * scale)
 
-part2 :: Text -> IO (Maybe (Int, Int))
-part2 input = (>>= proj) <$> evalZ3 script
-  where
-    newVar name = looks (M.lookup name) >>= maybe (newVar' name) pure
-    newVar' name = do
-      x <- lift . mkFreshRealVar $ 'x' : T.unpack name
-      y <- lift . mkFreshRealVar $ 'y' : T.unpack name
-      join (($>) . add . M.singleton name) (x, y)
-    mkRat r = mkReal (numerator r) (denominator r)
-    script = do
-      targetX <- mkFreshRealVar "xX"
-      targetY <- mkFreshRealVar "xY"
-      flip evalAccumT (M.singleton "X" (targetX, targetY)) $ do
-        forM_ (parse input) $ \(name, Location x y refs) -> do
-          nameVar <- newVar name
-          refVars <- sequence [(,scale) <$> newVar name' | (name', scale) <- M.assocs refs]
-          let assert' z s =
-                assert
-                  =<< mkEq (s nameVar)
-                  =<< mkAdd
-                  =<< sequence (mkRat z : [mkMul . (: [s var]) =<< mkRat scale | (var, scale) <- refVars])
-          lift $ assert' x fst
-          lift $ assert' y snd
-      fmap snd $ withModel $ \m -> (,) <$> evalReal m targetX <*> evalReal m targetY
-    proj (Just x, Just y)
-      | 1 <- denominator x,
-        1 <- denominator y =
-          Just (fromInteger $ numerator x, fromInteger $ numerator y)
-    proj _ = Nothing
+part1, part2 :: [Row Pair Text Int] -> Maybe (Int, Int)
+part1 rows = solve "SHOVEL" rows >>= checkIntegralPair
+part2 rows = solve "X" rows >>= checkIntegralPair

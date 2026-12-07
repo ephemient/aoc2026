@@ -34,8 +34,6 @@ library
     containers ^>=0.8.1,
     megaparsec ^>=9.8.3,
     text ^>=2.1.5,
-    transformers ^>=0.6.3.0,
-    z3 ^>=408.2,
 
 executable aoc2026
   main-is: Main.hs
