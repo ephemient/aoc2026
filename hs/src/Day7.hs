@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Day7 (Row, parser, part1, part2) where
+module Day7 (Pair (Pair), Row, parser, part1, part2) where
 
 import Control.Applicative ((<|>))
 import Control.Monad (join)
@@ -17,17 +17,13 @@ import Text.Megaparsec (MonadParsec (takeWhile1P), Stream (Token, Tokens), choic
 import Text.Megaparsec.Char (newline)
 import Text.Megaparsec.Char.Lexer (decimal, signed)
 
-data Pair a = Pair !a !a deriving (Eq, Functor)
+data Pair a = Pair !a !a deriving (Eq, Functor, Foldable, Traversable)
 
 data Row f key value = Row (f value) (Map key value) deriving (Functor)
 
-instance (Num a) => Num (Pair a) where
-  Pair a b + Pair c d = Pair (a + c) (b + d)
-  Pair a b * Pair c d = Pair (a * c) (b * d)
-  abs (Pair a b) = Pair (abs a) (abs b)
-  signum (Pair a b) = Pair (signum a) (signum b)
-  fromInteger a = join Pair $ fromInteger a
-  negate (Pair a b) = Pair (-a) (-b)
+instance Applicative Pair where
+  pure = join Pair
+  Pair a b <*> Pair c d = Pair (a c) (b d)
 
 instance (Show a) => Show (Pair a) where
   showsPrec _ (Pair a b) = shows a . (',' :) . shows b
@@ -45,14 +41,14 @@ parser = line `sepEndBy` newline
           do
             name1 <- chunk " is between " *> word
             name2 <- chunk " and " *> word
-            pure . Row 0 $ M.fromList [(name, 2), (name1, -1), (name2, -1)],
+            pure . Row (pure 0) $ M.fromList [(name, 2), (name1, -1), (name2, -1)],
           do
             c <- chunk " is " *> pair
             name' <- chunk " from " *> word
             pure . Row c $ M.fromList [(name, 1), (name', -1)]
         ]
 
-solve :: (Functor f, Ord key, Num value, Integral value, Num (f (Ratio value))) => key -> [Row f key value] -> Maybe (f (Ratio value))
+solve :: (Applicative f, Ord key, Integral value) => key -> [Row f key value] -> Maybe (f (Ratio value))
 solve root rows = solve' root rows'
   where
     related = M.fromListWith (<>) $ do
@@ -65,7 +61,7 @@ solve root rows = solve' root rows'
     relevantKeys = allRelated S.empty root
     rows' = [(% 1) <$> row | row@(Row _ vec) <- rows, any (`S.member` relevantKeys) $ M.keys vec]
 
-solve' :: (Functor f, Ord key, Eq value, Fractional value, Num (f value)) => key -> [Row f key value] -> Maybe (f value)
+solve' :: (Applicative f, Ord key, Eq value, Fractional value) => key -> [Row f key value] -> Maybe (f value)
 solve' root rows =
   solved' M.!? root
     <|> if not $ null solved
@@ -75,7 +71,7 @@ solve' root rows =
         (key0, scale0) <- M.lookupMin $ M.delete root vec0
         solve'
           root
-          [ Row (c + fmap (m *) c0) . M.filter (/= 0) . M.unionWith (+) vec $ (m *) <$> vec0
+          [ Row ((+) . (m *) <$> c0 <*> c) . M.filter (/= 0) . M.unionWith (+) vec $ (m *) <$> vec0
           | Row c vec <- rows',
             let m = M.findWithDefault 0 key0 vec / negate scale0
           ]
@@ -83,13 +79,13 @@ solve' root rows =
     (solved, unsolved) =
       partitionEithers
         [ case M.assocs vec of
-            [(key, scale)] -> Left (key, fmap (/ scale) c)
+            [(key, scale)] -> Left (key, (/ scale) <$> c)
             _ -> Right row
         | row@(Row c vec) <- rows
         ]
     solved' = M.fromList solved
     unsolved' =
-      [ Row (c - sum c') vec'
+      [ Row (foldl' (liftA2 (-)) c c') vec'
       | Row c vec <- unsolved,
         let f key scale
               | Just value <- solved' M.!? key = Left $ (scale *) <$> value
@@ -97,11 +93,11 @@ solve' root rows =
             (c', vec') = M.mapEitherWithKey f vec
       ]
 
-checkIntegralPair :: (Eq a, Num a) => Pair (Ratio a) -> Maybe (a, a)
-checkIntegralPair (Pair a b)
-  | 1 <- denominator a, 1 <- denominator b = Just (numerator a, numerator b)
+checkIntegral :: (Eq a, Num a) => Ratio a -> Maybe a
+checkIntegral a
+  | 1 <- denominator a = Just $ numerator a
   | otherwise = Nothing
 
-part1, part2 :: [Row Pair Text Int] -> Maybe (Int, Int)
-part1 rows = solve "SHOVEL" rows >>= checkIntegralPair
-part2 rows = solve "X" rows >>= checkIntegralPair
+part1, part2 :: [Row Pair Text Int] -> Maybe (Pair Int)
+part1 rows = solve "SHOVEL" rows >>= traverse checkIntegral
+part2 rows = solve "X" rows >>= traverse checkIntegral
