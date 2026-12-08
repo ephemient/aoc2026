@@ -6,12 +6,12 @@ import kotlin.test.assertEquals
 class Day5Test {
     @Test
     fun testPart1() {
-        assertEquals(4268, Day5(EXAMPLE).part1())
+        assertEquals(4268, Day5.part1(EXAMPLE))
     }
 
     @Test
     fun testPart2() {
-        assertEquals(35332647, Day5(EXAMPLE).part2())
+        assertEquals(35332647, Day5.part2(EXAMPLE))
     }
 
     companion object {

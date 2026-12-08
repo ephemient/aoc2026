@@ -12,7 +12,7 @@ import Day1 qualified (part1, part2)
 import Day2 qualified (part1, part2)
 import Day3 qualified (part1, part2)
 import Day4 qualified (part1, part2)
-import Day5 qualified (parser, part1, part2)
+import Day5 qualified (part1, part2)
 import Day6 qualified (parser, part1, part2)
 import Day7 qualified (parser, part1, part2)
 import Day8 qualified (part1, part2)
@@ -31,8 +31,7 @@ days =
     run 2 print [Day2.part1, Day2.part2],
     run 3 print [Day3.part1, Day3.part2],
     run 4 print [Day4.part1, Day4.part2],
-    run 5 (either (putStr . errorBundlePretty) $ both print) $
-      [runParser @Void ((Day5.part1 &&& Day5.part2) <$> Day5.parser <* eof) ""],
+    run 5 (either (putStr . errorBundlePretty) print) [Day5.part1, Day5.part2],
     run 6 (either (putStr . errorBundlePretty) $ both putStrLn) $
       [runParser @Void ((maybe "⊥" show . Day6.part1 &&& maybe "⊥" showTuple . Day6.part2) <$> Day6.parser <* eof) ""],
     run 7 (either (putStr . errorBundlePretty) . both $ putStrLn . maybe "⊥" show) $

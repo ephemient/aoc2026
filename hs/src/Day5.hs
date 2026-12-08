@@ -1,12 +1,14 @@
 {-# LANGUAGE BlockArguments #-}
 {-# LANGUAGE OverloadedStrings #-}
 
-module Day5 (Parsed, parser, part1, part2) where
+module Day5 (part1, part2) where
 
 import Data.IntSet qualified as IS (empty, foldl', insert, member)
 import Data.String (IsString)
+import Data.Text (Text)
+import Data.Void (Void)
 import Numeric (showOct)
-import Text.Megaparsec (MonadParsec, Token, Tokens, between, chunk, sepEndBy, single, try, (<|>))
+import Text.Megaparsec (MonadParsec, ParseErrorBundle, Token, Tokens, between, chunk, eof, runParser, sepEndBy, single, try, (<|>))
 import Text.Megaparsec.Char (digitChar, space)
 import Text.Megaparsec.Char.Lexer (decimal)
 
@@ -40,6 +42,6 @@ solve ckdepth ckvalue (Operations operations) = go IS.empty [(0, 0)] []
     go values _ t@(_ : _) = go values (reverse t) []
     go values _ _ = IS.foldl' (+) 0 values
 
-part1, part2 :: Parsed -> Int
-part1 = solve (<= 3) (const True)
-part2 = solve (const True) (<= 9999)
+part1, part2 :: Text -> Either (ParseErrorBundle Text Void) Int
+part1 = runParser (solve (<= 3) (const True) <$> parser <* eof) ""
+part2 = runParser (solve (const True) (<= 9999) <$> parser <* eof) ""

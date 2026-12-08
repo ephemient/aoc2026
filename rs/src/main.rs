@@ -53,9 +53,8 @@ fn main() -> anyhow::Result<()> {
     if args.is_empty() || args.contains("5") {
         println!("Day 5");
         let input = get_day_input(5)?;
-        let day5 = day5::Day5::new(&input);
-        println!("{}", day5.part1());
-        println!("{}", day5.part2());
+        println!("{}", day5::part1(&input));
+        println!("{}", day5::part2(&input));
         println!();
     }
 

@@ -20,68 +20,60 @@ impl Operation<'_> {
     }
 }
 
-pub struct Day5<'a> {
-    operations: Vec<Operation<'a>>,
-}
-
-impl<'a> Day5<'a> {
-    pub fn new(input: &'a str) -> Self {
-        let mut operations = vec![];
-        for word in input.split_ascii_whitespace() {
-            let Some(word) = word
-                .strip_prefix("[")
-                .and_then(|word| word.strip_suffix("]"))
-            else {
-                continue;
-            };
+fn parse<'a>(input: &'a str) -> Vec<Operation<'a>> {
+    input
+        .split_ascii_whitespace()
+        .filter_map(|word| {
+            let word = word.strip_prefix("[")?.strip_suffix("]")?;
             if let Ok(operand) = word.parse() {
-                operations.push(Operation::Append(operand));
+                Some(Operation::Append(operand))
             } else if let Some(word) = word.strip_prefix('*')
                 && let Ok(operand) = word.parse()
             {
-                operations.push(Operation::Multiply(operand))
+                Some(Operation::Multiply(operand))
             } else if let Some(word) = word.strip_prefix('/')
                 && let Ok(operand) = word.parse()
             {
-                operations.push(Operation::Divide(operand))
+                Some(Operation::Divide(operand))
             } else if let Some((old, new)) = word.split_once("->") {
-                operations.push(Operation::Replace(old, new));
+                Some(Operation::Replace(old, new))
             } else if word == "oct" {
-                operations.push(Operation::Oct);
+                Some(Operation::Oct)
             } else if word == "bksp" {
-                operations.push(Operation::Divide(10));
+                Some(Operation::Divide(10))
+            } else {
+                None
             }
+        })
+        .collect()
+}
+
+fn solve(
+    operations: &[Operation],
+    mut ckdepth: impl FnMut(usize) -> bool,
+    mut ckvalue: impl FnMut(usize) -> bool,
+) -> usize {
+    let mut values = HashSet::new();
+    let mut queue = VecDeque::from([(0, 0)]);
+    while let Some((value, depth)) = queue.pop_front() {
+        if values.insert(value) && ckdepth(depth + 1) {
+            queue.extend(
+                operations
+                    .iter()
+                    .map(|operation| (operation.call(value), depth + 1))
+                    .filter(|(value, _)| ckvalue(*value)),
+            );
         }
-        Self { operations }
     }
+    values.iter().sum()
+}
 
-    fn solve(
-        &self,
-        mut ckdepth: impl FnMut(usize) -> bool,
-        mut ckvalue: impl FnMut(usize) -> bool,
-    ) -> usize {
-        let mut values = HashSet::new();
-        let mut queue = VecDeque::from([(0, 0)]);
-        while let Some((value, depth)) = queue.pop_front() {
-            if values.insert(value) && ckdepth(depth + 1) {
-                queue.extend(
-                    self.operations
-                        .iter()
-                        .map(|operation| (operation.call(value), depth + 1))
-                        .filter(|(value, _)| ckvalue(*value)),
-                );
-            }
-        }
-        values.iter().sum()
-    }
+pub fn part1(input: &str) -> usize {
+    solve(&parse(input), |depth| depth <= 3, |_| true)
+}
 
-    pub fn part1(&self) -> usize {
-        self.solve(|depth| depth <= 3, |_| true)
-    }
-
-    pub fn part2(&self) -> usize {
-        self.solve(|_| true, |value| value <= 9999)
-    }
+pub fn part2(input: &str) -> usize {
+    solve(&parse(input), |_| true, |value| value <= 9999)
 }
 
 #[cfg(test)]
@@ -96,11 +88,11 @@ mod tests {
 
     #[test]
     fn part1_examples() {
-        assert_eq!(4268, Day5::new(EXAMPLE).part1());
+        assert_eq!(4268, part1(EXAMPLE));
     }
 
     #[test]
     fn part2_examples() {
-        assert_eq!(35332647, Day5::new(EXAMPLE).part2());
+        assert_eq!(35332647, part2(EXAMPLE));
     }
 }
