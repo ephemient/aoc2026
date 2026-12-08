@@ -52,12 +52,12 @@ object Day7 {
     private fun gcd(x: Int, y: Int): Int {
         var a = x
         var b = y
-        while (true) {
+        while (b != 0) {
             val c = a % b
-            if (c == 0) return b
             a = b
             b = c
         }
+        return a
     }
 
     @Suppress("RegExpRepeatedSpace")

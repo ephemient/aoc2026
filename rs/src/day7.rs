@@ -75,12 +75,10 @@ pub fn part2(input: &str) -> Option<(isize, isize)> {
 }
 
 fn gcd(mut a: isize, mut b: isize) -> isize {
-    loop {
-        if b == 0 {
-            return a;
-        }
-        (b, a) = (a % b, b);
+    while b != 0 {
+        (a, b) = (b, a % b)
     }
+    a
 }
 
 #[cfg(test)]
