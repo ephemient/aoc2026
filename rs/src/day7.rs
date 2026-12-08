@@ -33,7 +33,7 @@ fn solve(input: &str, goal: &str) -> Option<(isize, isize)> {
             let (_, m) = goal_row.2.iter().next()?;
             break Some((goal_row.0 / *m, goal_row.1 / *m));
         }
-        let key = *goal_row.2.iter().filter(|(key, _)| **key != goal).next()?.0;
+        let key = *goal_row.2.iter().find(|(key, _)| **key != goal)?.0;
         let (key_index, _) = rows
             .iter()
             .enumerate()
@@ -51,7 +51,7 @@ fn solve(input: &str, goal: &str) -> Option<(isize, isize)> {
             let (c, d) = (c / g, d / g);
             row.0 = row.0 * c - key_row.0 * d;
             row.1 = row.1 * c - key_row.1 * d;
-            for (_, value) in &mut row.2 {
+            for value in &mut row.2.values_mut() {
                 *value *= c;
             }
             for (key, value) in &key_row.2 {

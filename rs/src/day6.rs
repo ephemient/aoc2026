@@ -91,12 +91,9 @@ impl Day6 {
                     if !self.sides.contains(b) {
                         return None;
                     }
-                    let c = self.edges[b]
-                        .iter()
-                        .filter(|c| {
-                            a != *c && (self.corners.contains(*c) || self.sides.contains(*c))
-                        })
-                        .next()?;
+                    let c = self.edges[b].iter().find(|c| {
+                        a != *c && (self.corners.contains(*c) || self.sides.contains(*c))
+                    })?;
                     Some((*b, *c))
                 })
                 .map(|(_, b)| b),
