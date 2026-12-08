@@ -25,7 +25,7 @@ object Day7 {
             val keyIndex = rows.indexOfFirst { key in it.coeff && it != goalRow }
             val keyRow = rows.removeAt(keyIndex)
             if (keyIndex < goalIndex) goalIndex--
-            rows.replaceAll { it.eliminate(keyRow, key) }
+            for ([i, row] in rows.withIndex()) rows[i] = row.eliminate(keyRow, key)
         }
     }
 
@@ -62,11 +62,11 @@ object Day7 {
 
     @Suppress("RegExpRepeatedSpace")
     private val parser = """
-                (?<name> \w+ ) \s+ is \s+
-                (?:
-                    at \s+ (?<x> [-+]? \d+ ),(?<y> [-+]? \d+ ) |
-                    (?<dx> [-+] \d+ ),(?<dy> [-+] \d+ ) \s+ from \s+ (?<other> \w+ ) |
-                    between \s+ (?<left> \w+ ) \s+ and \s+ (?<right> \w+ )
-                )
-            """.toRegex(RegexOption.COMMENTS)
+        (?<name> \w+ ) \s+ is \s+
+        (?:
+            at \s+ (?<x> [-+]? \d+ ),(?<y> [-+]? \d+ ) |
+            (?<dx> [-+] \d+ ),(?<dy> [-+] \d+ ) \s+ from \s+ (?<other> \w+ ) |
+            between \s+ (?<left> \w+ ) \s+ and \s+ (?<right> \w+ )
+        )
+        """.toRegex(RegexOption.COMMENTS)
 }
