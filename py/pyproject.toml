@@ -33,6 +33,7 @@ dev = [
 5 = "aoc2026.day5:parts"
 6 = "aoc2026.day6:parts"
 7 = "aoc2026.day7:parts"
+8 = "aoc2026.day8:parts"
 
 [project.scripts]
 aoc2026 = "aoc2026.cli:main"
