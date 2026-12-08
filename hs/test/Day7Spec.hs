@@ -5,7 +5,7 @@ module Day7Spec (spec) where
 import Data.Text (Text)
 import Data.Text qualified as T (unlines)
 import Data.Void (Void)
-import Day7 (Pair (Pair), parser, part1)
+import Day7 (parser, part1)
 import Test.HUnit.Lang (assertFailure)
 import Test.Hspec (Spec, beforeAll, describe, it, shouldBe)
 import Text.Megaparsec (eof, errorBundlePretty, runParser)
@@ -27,6 +27,6 @@ spec :: Spec
 spec = beforeAll parse $ do
   describe "part 1" $ do
     it "examples" $ \parsed -> do
-      part1 parsed `shouldBe` Just (Pair 10185 13797)
+      part1 parsed `shouldBe` Just (10185, 13797)
   where
     parse = either (assertFailure . errorBundlePretty) pure $ runParser @Void (parser <* eof) "" example

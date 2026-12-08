@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Day7 (Pair (Pair), Row, parser, part1, part2) where
+module Day7 (Row, parser, part1, part2) where
 
 import Control.Applicative ((<|>))
 import Control.Monad (join)
@@ -24,9 +24,6 @@ data Row f key value = Row (f value) (Map key value) deriving (Functor)
 instance Applicative Pair where
   pure = join Pair
   Pair a b <*> Pair c d = Pair (a c) (b d)
-
-instance (Show a) => Show (Pair a) where
-  showsPrec _ (Pair a b) = shows a . (',' :) . shows b
 
 parser :: (MonadParsec e s m, IsString (Tokens s), Token s ~ Char, Integral a, Num a) => m [Row Pair (Tokens s) a]
 parser = line `sepEndBy` newline
@@ -98,6 +95,9 @@ checkIntegral a
   | 1 <- denominator a = Just $ numerator a
   | otherwise = Nothing
 
-part1, part2 :: [Row Pair Text Int] -> Maybe (Pair Int)
-part1 rows = solve "SHOVEL" rows >>= traverse checkIntegral
-part2 rows = solve "X" rows >>= traverse checkIntegral
+tuple :: Pair a -> (a, a)
+tuple (Pair a b) = (a, b)
+
+part1, part2 :: [Row Pair Text Int] -> Maybe (Int, Int)
+part1 rows = solve "SHOVEL" rows >>= fmap tuple . traverse checkIntegral
+part2 rows = solve "X" rows >>= fmap tuple . traverse checkIntegral
