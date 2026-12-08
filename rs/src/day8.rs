@@ -14,8 +14,7 @@ fn solve(input: &str, offset: usize) -> Option<String> {
             .next()?
             .strip_prefix("Password start: ")?
             .parse::<usize>()
-            .ok()?
-        - 1;
+            .ok()?;
     let length = iter
         .next()?
         .strip_prefix("Password length: ")?
@@ -24,12 +23,11 @@ fn solve(input: &str, offset: usize) -> Option<String> {
     String::from_utf8(
         (start..start + length)
             .map(|mut i| {
-                while i >= seed.len() {
-                    let n = ((1 + 8 * (i - seed.len())).isqrt() - 1) / 2;
-                    let k = i - (seed.len() + n * (n + 1) / 2);
-                    i = 2 * n - k;
+                while i > seed.len() {
+                    let n = ((1 + 8 * (i - seed.len() - 1)).isqrt() - 1) / 2;
+                    i = seed.len() + (n + 1) * (n + 4) / 2 - i;
                 }
-                seed[i]
+                seed[i - 1]
             })
             .collect::<Vec<_>>(),
     )

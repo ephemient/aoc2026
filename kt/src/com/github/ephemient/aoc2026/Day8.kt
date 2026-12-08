@@ -3,9 +3,9 @@ package com.github.ephemient.aoc2026
 import kotlin.math.sqrt
 
 object Day8 {
-    fun part1(input: String): String = solve(input, -1)
+    fun part1(input: String): String = solve(input, 0)
 
-    fun part2(input: String): String = solve(input, 99999999999999)
+    fun part2(input: String): String = solve(input, 100000000000000)
 
     private fun solve(input: String, offset: Long): String {
         val [line1, line2, line3] = input.lines()
@@ -15,12 +15,11 @@ object Day8 {
         return buildString(length) {
             for (i in start..<start + length) {
                 var i = i
-                while (i >= seed.length) {
-                    val n = (sqrt(0.25 + 2 * (i - seed.length)) - 0.5).toLong()
-                    val k = i - (seed.length + n * (n + 1) / 2)
-                    i = 2 * n - k
+                while (i > seed.length) {
+                    val n = (sqrt(0.25 + 2 * (i - seed.length - 1)) - 0.5).toLong()
+                    i = seed.length + (n + 1) * (n + 4) / 2 - i
                 }
-                append(seed[i.toInt()])
+                append(seed[(i - 1).toInt()])
             }
         }
     }

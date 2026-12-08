@@ -6,7 +6,7 @@ def _part1(input: str) -> str:
     >>> _part1(_SAMPLE_INPUT)
     'dceacbed'
     """
-    return _solve(input, offset=-1)
+    return _solve(input, offset=0)
 
 
 def _part2(input: str) -> str:
@@ -14,7 +14,7 @@ def _part2(input: str) -> str:
     >>> _part2(_SAMPLE_INPUT)
     'edebcaac'
     """
-    return _solve(input, offset=99999999999999)
+    return _solve(input, offset=100000000000000)
 
 
 def _solve(input: str, offset: int) -> str:
@@ -24,11 +24,10 @@ def _solve(input: str, offset: int) -> str:
     length = int(line3[line3.index(": ") + 2 :])
     result = ""
     for i in range(start, start + length):
-        while i >= len(seed):
-            n = int(sqrt(0.25 + 2 * (i - len(seed))) - 0.5)
-            k = i - (len(seed) + n * (n + 1) // 2)
-            i = 2 * n - k
-        result += seed[i]
+        while i > len(seed):
+            n = int(sqrt(0.25 + 2 * (i - len(seed) - 1)) - 0.5)
+            i = len(seed) + (n + 1) * (n + 4) // 2 - i
+        result += seed[i - 1]
     return result
 
 
