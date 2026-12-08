@@ -22,6 +22,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-benchmark[histogram]>=5.3.1",
     "ruff>=0.17.6",
 ]
 
@@ -37,3 +38,8 @@ dev = [
 
 [project.scripts]
 aoc2026 = "aoc2026.cli:main"
+
+[tool.pytest.ini_options]
+addopts = '--doctest-modules --benchmark-disable --benchmark-sort=fullname --import-mode=importlib'
+required_plugins = ['pytest-benchmark']
+python_files = ['src/**/*.py', 'tests/**/*.py']
