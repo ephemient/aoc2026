@@ -15,6 +15,7 @@ import Day4 qualified (part1, part2)
 import Day5 qualified (parser, part1, part2)
 import Day6 qualified (parser, part1, part2)
 import Day7 qualified (parser, part1, part2)
+import Day8 qualified (part1, part2)
 import System.Environment (getArgs, lookupEnv)
 import System.FilePath (combine)
 import Text.Megaparsec (eof, errorBundlePretty, runParser)
@@ -35,7 +36,8 @@ days =
     run 6 (either (putStr . errorBundlePretty) $ both putStrLn) $
       [runParser @Void ((maybe "⊥" show . Day6.part1 &&& maybe "⊥" showTuple . Day6.part2) <$> Day6.parser <* eof) ""],
     run 7 (either (putStr . errorBundlePretty) . both $ putStrLn . maybe "⊥" showTuple) $
-      [runParser @Void ((Day7.part1 &&& Day7.part2) <$> Day7.parser <* eof) ""]
+      [runParser @Void ((Day7.part1 &&& Day7.part2) <$> Day7.parser <* eof) ""],
+    run 8 (putStrLn . fromMaybe "⊥") [Day8.part1, Day8.part2]
   ]
   where
     run day showIO funcs = (day, show day, run' showIO funcs)
