@@ -1,6 +1,6 @@
 module Day6 (Parsed, Part2 (..), parser, part1, part2, part2') where
 
-import Control.Monad (when)
+import Control.Monad (unless)
 import Data.IntMap (IntMap)
 import Data.IntMap qualified as IM (assocs, empty, findWithDefault, fromListWith, insert, keys, keysSet, member, null, (!), (!?))
 import Data.IntSet (IntSet)
@@ -26,7 +26,7 @@ parser = do
         (a, bs) <- input
         (a, IS.fromList bs) : [(b, IS.singleton a) | b <- bs]
       ranks = IM.fromListWith (<>) [(IS.size bs, IS.singleton a) | (a, bs) <- IM.assocs edges]
-  when (not $ IM.keysSet ranks `IS.isSubsetOf` IS.fromDistinctAscList [2 .. 4]) $ fail "Invalid input"
+  unless (IM.keysSet ranks `IS.isSubsetOf` IS.fromDistinctAscList [2 .. 4]) $ fail "Invalid input"
   pure Parsed {edges, corners = IM.findWithDefault IS.empty 2 ranks, sides = IM.findWithDefault IS.empty 3 ranks}
 
 distances :: IntMap IntSet -> [Int] -> IntMap Int
