@@ -18,6 +18,12 @@ Run the [Hspec](https://hspec.github.io/) test suite:
 cabal test test:aoc2026-test
 ```
 
+Run [criterion](http://www.serpentine.com/criterion/) benchmarks ([results online](https://ephemient.github.io/aoc2026/aoc2026-bench.html)):
+
+```sh
+cabal bench bench:aoc2026-bench
+```
+
 Print solutions for the inputs provided in local data files:
 
 ```sh
@@ -28,7 +34,7 @@ Run [hlint](https://github.com/ndmitchell/hlint) source code suggestions:
 
 ```sh
 cabal install hlint
-hlint app src test
+hlint app src test bench
 ```
 
 Run [ormolu](https://github.com/tweag/ormolu) formatting:

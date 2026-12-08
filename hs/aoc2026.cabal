@@ -85,3 +85,22 @@ test-suite aoc2026-test
 
   build-tool-depends:
     hspec-discover:hspec-discover ^>=2.11.18
+
+benchmark aoc2026-bench
+  type: exitcode-stdio-1.0
+  hs-source-dirs: bench
+  main-is: Main.hs
+  c-sources: bench/cbits/main.c
+  build-depends:
+    aoc2026,
+    base ^>=4.22.0.0,
+    criterion ^>=1.6.5.0,
+    filepath >=1.5.5.0,
+    megaparsec ^>=9.8.3,
+    text ^>=2.1.5,
+
+  ghc-options:
+    -no-hs-main
+    -threaded
+
+  default-language: GHC2024
