@@ -1,5 +1,5 @@
 use anyhow::anyhow;
-use aoc2026::{day1, day2, day3, day4, day5, day6, day7, day8};
+use aoc2026::{day1, day2, day3, day4, day5, day6, day7, day8, day9};
 use std::collections::HashSet;
 use std::env;
 use std::fs;
@@ -83,6 +83,13 @@ fn main() -> anyhow::Result<()> {
         let input = get_day_input(8)?;
         println!("{}", day8::part1(&input).ok_or(anyhow!("None"))?);
         println!("{}", day8::part2(&input).ok_or(anyhow!("None"))?);
+        println!();
+    }
+
+    if args.is_empty() || args.contains("9") {
+        println!("Day 9");
+        let input = get_day_input(9)?;
+        println!("{}", day9::part1(&input));
         println!();
     }
 

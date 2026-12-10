@@ -9,4 +9,5 @@ val days: Map<String, List<(String) -> Any?>> = mapOf(
     "6" to listOf({ with(Day6(it)) { ::part1 to run<() -> Any?> { ::part2 } } }),
     "7" to listOf(Day7::part1, Day7::part2),
     "8" to listOf(Day8::part1, Day8::part2),
+    "9" to listOf(Day9::part1),
 )

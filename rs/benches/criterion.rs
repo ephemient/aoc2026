@@ -1,4 +1,4 @@
-use aoc2026::{day1, day2, day3, day4, day5, day6, day7, day8};
+use aoc2026::{day1, day2, day3, day4, day5, day6, day7, day8, day9};
 use criterion::Criterion;
 use std::env;
 use std::fs;
@@ -67,6 +67,11 @@ fn aoc2026_bench(c: &mut Criterion) -> io::Result<()> {
     let mut g = c.benchmark_group("day 8");
     g.bench_function("part 1", |b| b.iter(|| day8::part1(black_box(&data))));
     g.bench_function("part 2", |b| b.iter(|| day8::part2(black_box(&data))));
+    g.finish();
+
+    let data = get_day_input(9)?;
+    let mut g = c.benchmark_group("day 9");
+    g.bench_function("part 1", |b| b.iter(|| day9::part1(black_box(&data))));
     g.finish();
 
     Ok(())
