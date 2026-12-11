@@ -4,12 +4,10 @@
 
 module Day11 (part1, part2) where
 
-import Data.List (unsnoc)
+import Data.Maybe (fromJust)
 import Data.Text (Text)
 import Data.Text qualified as T (breakOn, lines, unpack, words, pattern Empty)
 import Data.Text.Read qualified as T (decimal, signed)
-
-data Range a = Range (Maybe a) (Maybe' a) deriving (Functor)
 
 -- | Isomorphic to 'Maybe' but with comparison in the opposite order.
 data Maybe' a = Just' a | Nothing' deriving (Eq, Functor, Ord)
@@ -20,6 +18,10 @@ toMaybe _ = Nothing
 
 toMaybe' :: Maybe a -> Maybe' a
 toMaybe' = maybe Nothing' Just'
+
+fromJust' :: Maybe' a -> a
+fromJust' (Just' a) = a
+fromJust' Nothing' = error "Day11.fromJust': Nothing'"
 
 data Handler a b = Handler
   { handleIfLt :: (b -> b) -> a -> b -> b,
@@ -55,44 +57,34 @@ part1 = eval Handler {..} 2026
     handleIfGt f value acc = if acc > value then f acc else acc
     handleAdd = (+)
     handleSub = (-)
-part2 = get (2026 :: Int) . eval Handler {..} [(Range Nothing Nothing', 1)]
+part2 = get (2026 :: Int) . eval Handler {..} [(Nothing, Nothing', 1)]
   where
-    handleIfLt f value acc = merge (setMin value acc) . f $ setMax (value - 1) acc
-    handleIfGt f value acc = merge (setMax value acc) . f $ setMin (value + 1) acc
-    handleAdd value acc = [((+ value) <$> range, n) | (range, n) <- acc]
+    handleIfLt f value acc = let (lo, hi) = split value acc in merge hi $ f lo
+    handleIfGt f value acc = let (lo, hi) = split (value + 1) acc in merge lo $ f hi
+    handleAdd value acc = [((+ value) <$> lo, (+ value) <$> hi, n) | (lo, hi, n) <- acc]
     handleSub value acc =
-      [ (Range ((value -) <$> toMaybe hi) ((value -) <$> toMaybe' lo), n)
-      | (Range lo hi, n) <- reverse acc
+      [ ((value -) <$> toMaybe hi, (value -) <$> toMaybe' lo, n)
+      | (lo, hi, n) <- reverse acc
       ]
-    setMin lo ranges
-      | (Range lo' hi, n) : ranges' <- dropWhile (\(Range _ hi, _) -> hi < Just' lo) ranges =
-          (Range (max lo' $ Just lo) hi, n) : ranges'
-      | otherwise = []
-    setMax hi ranges
-      | Just (ranges', (Range lo hi', n)) <- unsnoc $ takeWhile (\(Range lo _, _) -> lo <= Just hi) ranges =
-          ranges' ++ [(Range lo (min hi' $ Just' hi), n)]
-      | otherwise = []
-    merge as@(a@(Range lo1 hi1, m) : as') bs@(b@(Range lo2 hi2, n) : bs') =
-      case compare lo1 lo2 of
-        LT -> case (hi1, lo2) of
-          (Just' hi, Just lo) | hi < lo -> a : merge as' bs
-          (_, Just lo) -> (Range lo1 (Just' $ lo - 1), m) : merge ((Range lo2 hi1, m) : as') bs
-          _ -> error "unreachable"
-        EQ -> case compare hi1 hi2 of
-          LT -> case hi1 of
-            Just' hi -> (Range lo1 hi1, m + n) : merge as' ((Range (Just $ hi + 1) hi2, n) : bs')
-            _ -> error "unreachable"
-          EQ -> (Range lo1 hi1, m + n) : merge as' bs'
-          GT -> case hi2 of
-            Just' hi -> (Range lo1 hi2, m + n) : merge ((Range (Just $ hi + 1) hi1, m) : as') bs'
-            _ -> error "unreachable"
-        GT -> case (hi2, lo1) of
-          (Just' hi, Just lo) | hi < lo -> b : merge as bs'
-          (_, Just lo) -> (Range lo2 (Just' $ lo - 1), n) : merge as ((Range lo1 hi2, n) : bs')
-          _ -> error "unreachable"
+    split pivot = split' id
+      where
+        split' k (a@(lo, hi, n) : as)
+          | hi < Just' pivot = split' (k . (a :)) as
+          | lo < Just pivot = (k [(lo, Just' $ pivot - 1, n)], (Just pivot, hi, n) : as)
+        split' k as = (k [], as)
+    merge as@(a@(lo1, hi1, m) : as') bs@(b@(lo2, hi2, n) : bs')
+      | Just' hi <- hi1, Just hi < lo2 = a : merge as' bs
+      | Just' hi <- hi2, Just hi < lo1 = b : merge as bs'
+      | lo1 < lo2 = (lo1, Just' $ fromJust lo2 - 1, m) : merge ((lo2, hi1, m) : as') bs
+      | lo2 < lo1 = (lo2, Just' $ fromJust lo1 - 1, n) : merge as ((lo1, hi2, n) : bs')
+      | otherwise =
+          (lo1, min hi1 hi2, n + m) : case compare hi1 hi2 of
+            LT -> merge as' ((Just $ fromJust' hi1 + 1, hi2, n) : bs')
+            EQ -> merge as' bs'
+            GT -> merge ((Just $ fromJust' hi2 + 1, hi1, m) : as') bs'
     merge as [] = as
     merge [] bs = bs
-    get m ((Range lo hi, n) : as)
+    get m ((lo, hi, n) : as)
       | lo <= Just m, Just' m <= hi = n
       | otherwise = get m as
     get _ _ = 0
