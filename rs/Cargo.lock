@@ -46,6 +46,7 @@ dependencies = [
  "criterion",
  "indoc",
  "pretty_assertions",
+ "rayon",
  "thiserror",
 ]
 

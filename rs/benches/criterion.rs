@@ -77,6 +77,7 @@ fn aoc2026_bench(c: &mut Criterion) -> io::Result<()> {
     let data = get_day_input(10)?;
     let mut g = c.benchmark_group("day 10");
     g.bench_function("part 1", |b| b.iter(|| day10::part1(black_box(&data))));
+    g.bench_function("part 2", |b| b.iter(|| day10::part2(black_box(&data))));
     g.finish();
 
     let data = get_day_input(11)?;

@@ -1,6 +1,8 @@
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, VecDeque, hash_map::Entry};
 
+use rayon::prelude::*;
+
 fn parse(input: &str) -> Vec<Vec<&[u8]>> {
     let mut grids = vec![];
     let mut grid = vec![];
@@ -97,10 +99,11 @@ fn solve1(grid: Grid) -> Option<usize> {
                     .get(y)
                     .and_then(|row| row.get(x))
                     .is_some_and(|b| b != &b'#')
-                    && let Entry::Vacant(entry) = seen.entry((x, y)) {
-                        entry.insert(n + 1);
-                        queue.push((Reverse(n + grid.end_distance[y][x]), (x, y)));
-                    }
+                    && let Entry::Vacant(entry) = seen.entry((x, y))
+                {
+                    entry.insert(n + 1);
+                    queue.push((Reverse(n + grid.end_distance[y][x]), (x, y)));
+                }
             }
         }
         return None;
@@ -108,12 +111,60 @@ fn solve1(grid: Grid) -> Option<usize> {
     Some(steps)
 }
 
-pub fn part1(input: &str) -> Option<usize> {
-    let mut result = 1;
-    for grid in parse(input) {
-        result *= solve1(Grid::new(&grid))?;
+fn solve2(grid: Grid) -> Option<usize> {
+    let mut seen: HashMap<_, _> = [(grid.starts.clone(), 0)].into();
+    let mut queue: BinaryHeap<_> = [(Reverse(0), grid.starts)].into();
+    while let Some((_, state)) = queue.pop() {
+        let n = seen[&state];
+        if state.iter().all(|(x, y)| grid.grid[*y][*x] == b'S') {
+            return Some(n);
+        }
+        for (dx, dy) in [(-1, 0), (0, -1), (1, 0), (0, 1)] {
+            let state = state
+                .iter()
+                .map(|pos @ (x, y)| {
+                    if let (Some(x), Some(y)) = (x.checked_add_signed(dx), y.checked_add_signed(dy))
+                        && let Some(row) = grid.grid.get(y)
+                        && let Some(b) = row.get(x)
+                        && b != &b'#'
+                    {
+                        (x, y)
+                    } else {
+                        *pos
+                    }
+                })
+                .collect::<Vec<_>>();
+            if let Entry::Vacant(entry) = seen.entry(state.clone()) {
+                entry.insert(n + 1);
+                queue.push((
+                    Reverse(
+                        state
+                            .iter()
+                            .map(|(x, y)| n + grid.end_distance[*y][*x])
+                            .sum::<usize>(),
+                    ),
+                    state,
+                ));
+            }
+        }
     }
-    Some(result)
+    None
+}
+
+pub fn part1(input: &str) -> Option<usize> {
+    parse(input)
+        .par_iter()
+        .map(|grid| solve1(Grid::new(grid)))
+        .try_fold(|| 1, |acc, r| Some(acc * r?))
+        .try_reduce(|| 1, |x, y| Some(x * y))
+}
+
+pub fn part2(input: &str) -> Option<usize> {
+    parse(input)
+        .par_iter()
+        .map(|grid| solve2(Grid::new(grid)))
+        .try_fold(|| 1, |acc, r| Some(acc * r?))
+        .try_reduce(|| 1, |x, y| Some(x * y))
 }
 
 #[cfg(test)]
@@ -153,5 +204,10 @@ mod tests {
     #[test]
     fn part1_examples() {
         assert_eq!(Some(48384), part1(EXAMPLE));
+    }
+
+    #[test]
+    fn part2_examples() {
+        assert_eq!(Some(11424), part2(EXAMPLE));
     }
 }

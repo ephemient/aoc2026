@@ -97,6 +97,7 @@ fn main() -> anyhow::Result<()> {
         println!("Day 10");
         let input = get_day_input(10)?;
         println!("{}", day10::part1(&input).ok_or(anyhow!("None"))?);
+        println!("{}", day10::part2(&input).ok_or(anyhow!("None"))?);
         println!();
     }
 
