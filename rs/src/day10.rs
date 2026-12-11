@@ -97,15 +97,10 @@ fn solve1(grid: Grid) -> Option<usize> {
                     .get(y)
                     .and_then(|row| row.get(x))
                     .is_some_and(|b| b != &b'#')
-                {
-                    match seen.entry((x, y)) {
-                        Entry::Vacant(entry) => {
-                            entry.insert(n + 1);
-                            queue.push((Reverse(n + grid.end_distance[y][x]), (x, y)));
-                        }
-                        _ => (),
+                    && let Entry::Vacant(entry) = seen.entry((x, y)) {
+                        entry.insert(n + 1);
+                        queue.push((Reverse(n + grid.end_distance[y][x]), (x, y)));
                     }
-                }
             }
         }
         return None;
