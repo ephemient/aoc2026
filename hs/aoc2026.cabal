@@ -19,6 +19,7 @@ source-repository head
 library
   exposed-modules:
     Day1
+    Day11
     Day2
     Day3
     Day4
@@ -60,6 +61,7 @@ test-suite aoc2026-test
   default-language: GHC2024
   main-is: Main.hs
   other-modules:
+    Day11Spec
     Day1Spec
     Day2Spec
     Day3Spec

@@ -15,3 +15,4 @@ Development occurs in language-specific directories:
 |[Day8.hs](hs/src/Day8.hs)|[Day8.kt](kt/lib/src/com/github/ephemient/aoc2026/Day8.kt)|[day8.py](py/src/aoc2026/day8.py)|[day8.rs](rs/src/day8.rs)|
 ||||[day9.rs](rs/src/day9.rs) ½|
 ||||[day10.rs](rs/src/day10.rs) ½|
+|[Day11.hs](hs/src/Day11.hs)||||
