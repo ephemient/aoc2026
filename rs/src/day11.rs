@@ -172,10 +172,10 @@ fn merge(first: &<Part2 as Day11>::Acc, second: &<Part2 as Day11>::Acc) -> <Part
                 } else if lo1 < lo2 {
                     merged.push((lo1, lo2 - 1, n1));
                     first.push_back((lo2, hi1, n1));
-                    second.push_back((lo2, hi2, n2));
+                    second.push_back(b);
                 } else if lo2 < lo1 {
                     merged.push((lo2, lo1 - 1, n2));
-                    first.push_back((lo1, hi1, n1));
+                    first.push_back(a);
                     second.push_back((lo1, hi2, n2));
                 } else {
                     merged.push((lo1, min(hi1, hi2), n1 + n2));
